@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadow Protocols — Interactive Book</title>
+<style>
+:root {
+  --blue:#1A5FA8; --bluelt:#E8F2FC; --blued:#0D3F73;
+  --teal:#1A9470; --teallt:#E0F5EE; --teald:#0A5C45;
+  --amber:#B8720F; --ambrlt:#FDF0DC; --ambrd:#7A4A07;
+  --purp:#4F45B0; --purplt:#EEECFD;
+  --coral:#962818; --corlt:#FCECEA;
+  --gray:#3A3A38; --graylt:#F2F1EC;
+  --bg:#F8F7F4; --card:#FFFFFF;
+  --border:#E2E0D8; --text:#252523; --muted:#6B6A65;
+  --sidebar:265px;
+  --gold:#C9A227; --goldlt:#FBF2D8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia','Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+
+/* ── BOOK COVER ── */
+#book-cover{
+  position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,#0a1628 0%,#0d2244 35%,#0a3060 65%,#061830 100%);
+  overflow:hidden;cursor:pointer;
+}
+.cover-stars{position:absolute;inset:0;pointer-events:none}
+.cover-star{position:absolute;background:#fff;border-radius:50%;animation:twinkle var(--dur,3s) ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:.9;transform:scale(1.3)}}
+
+.cover-glow-ring{
+  position:absolute;width:560px;height:560px;border-radius:50%;
+  border:1px solid rgba(201,162,39,.15);
+  box-shadow:0 0 80px rgba(201,162,39,.06),inset 0 0 80px rgba(201,162,39,.04);
+  animation:rotateRing 18s linear infinite;
+}
+@keyframes rotateRing{to{transform:rotate(360deg)}}
+.cover-glow-ring2{width:380px;height:380px;animation-duration:12s;animation-direction:reverse;border-color:rgba(26,94,168,.25)}
+
+.cover-card{
+  position:relative;z-index:2;
+  width:420px;max-width:90vw;
+  background:linear-gradient(175deg,#0e2240 0%,#091a33 60%,#0a1628 100%);
+  border:1px solid rgba(201,162,39,.35);
+  border-radius:4px;
+  padding:52px 44px 44px;
+  box-shadow:0 0 60px rgba(0,0,0,.6),0 0 120px rgba(26,94,168,.2),inset 0 1px 0 rgba(201,162,39,.2);
+  text-align:center;
+}
+
+.cover-top-rule{width:60px;height:1px;background:rgba(201,162,39,.5);margin:0 auto 28px}
+.cover-eyebrow{font-size:11px;letter-spacing:.18em;color:rgba(201,162,39,.75);text-transform:uppercase;margin-bottom:22px;font-family:'Georgia',serif}
+
+.cover-main-title{
+  font-size:44px;font-weight:700;line-height:1.05;
+  background:linear-gradient(180deg,#e8d8a0 0%,#c9a227 50%,#9a7a1a 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:10px;letter-spacing:-.5px;font-family:'Georgia',serif;
+}
+.cover-colon{display:block;font-size:26px;color:rgba(201,162,39,.6);margin:4px 0 10px;letter-spacing:.1em}
+.cover-subtitle{
+  font-size:15px;color:rgba(200,218,240,.82);line-height:1.55;
+  margin-bottom:30px;font-style:italic;letter-spacing:.02em;
+}
+
+.cover-mid-rule{display:flex;align-items:center;gap:10px;margin:0 auto 28px;max-width:280px}
+.cover-mid-rule span{flex:1;height:1px;background:rgba(201,162,39,.25)}
+.cover-diamond{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+
+.cover-meta-row{display:flex;justify-content:center;gap:20px;margin-bottom:30px;flex-wrap:wrap}
+.cover-meta-pill{
+  font-size:11px;padding:5px 14px;border-radius:20px;letter-spacing:.04em;color:rgba(200,218,240,.7);
+  border:1px solid rgba(200,218,240,.15);background:rgba(255,255,255,.04);
+}
+
+.cover-author-block{border-top:1px solid rgba(201,162,39,.18);padding-top:22px;margin-top:4px}
+.cover-author-label{font-size:10px;letter-spacing:.14em;color:rgba(201,162,39,.55);text-transform:uppercase;margin-bottom:8px}
+.cover-author-name{font-size:19px;color:rgba(220,235,255,.9);font-family:'Georgia',serif;letter-spacing:.03em;margin-bottom:4px}
+.cover-year{font-size:12px;color:rgba(201,162,39,.6);letter-spacing:.1em}
+
+.cover-open-hint{
+  position:absolute;bottom:28px;left:50%;transform:translateX(-50%);
+  font-size:12px;color:rgba(200,218,240,.45);letter-spacing:.08em;
+  animation:pulse .08s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:.9}}
+
+/* ── SIDEBAR ── */
+#sidebar{position:fixed;top:0;left:0;width:var(--sidebar);height:100vh;background:var(--card);border-right:1px solid var(--border);overflow-y:auto;z-index:100;transition:transform .3s}
+.sidebar-header{padding:20px 16px 14px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,#0d2244,#1A5FA8)}
+.book-logo{font-size:16px;font-weight:700;color:#fff;display:block;letter-spacing:-.3px}
+.book-sub{font-size:11px;color:rgba(255,255,255,.65);margin-top:3px}
+.progress-wrap{margin-top:12px}
+.progress-label{font-size:11px;color:rgba(255,255,255,.6);margin-bottom:4px}
+.progress-bar{height:4px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s}
+.progress-pct{font-size:11px;color:var(--gold);margin-top:3px}
+
+.nav-parts{padding:8px 0}
+.nav-part-label{padding:10px 16px 4px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 16px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;border-left:3px solid transparent}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.active{background:var(--bluelt);color:var(--blue);border-left-color:var(--blue);font-weight:600}
+.nav-item.done .nav-num{background:var(--teal);color:#fff}
+.nav-num{width:22px;height:22px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;color:var(--muted)}
+.nav-item.active .nav-num{background:var(--blue);color:#fff}
+
+/* ── MAIN ── */
+#main{margin-left:var(--sidebar);min-height:100vh}
+#topbar{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);padding:11px 32px;display:flex;align-items:center;justify-content:space-between;z-index:50}
+.topbar-title{font-size:13px;font-weight:600;color:var(--text)}
+.topbar-nav{display:flex;gap:8px}
+.tb-btn{padding:6px 16px;border:1px solid var(--border);background:transparent;border-radius:20px;font-size:12px;cursor:pointer;color:var(--muted);transition:all .15s;font-family:inherit}
+.tb-btn:hover{background:var(--bg);color:var(--text)}
+.tb-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.tb-btn.primary:hover{background:var(--blued)}
+
+/* ── PAGES ── */
+.page{display:none;padding:44px 52px 80px;max-width:840px}
+.page.active{display:block}
+
+/* ── CH HEADER ── */
+.ch-header{margin-bottom:34px}
+.ch-badge{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.ch-part{font-size:11px;background:var(--bluelt);color:var(--blue);padding:3px 10px;border-radius:20px;font-weight:700;letter-spacing:.04em}
+.ch-tag{font-size:11px;background:var(--graylt);color:var(--gray);padding:3px 10px;border-radius:20px}
+.ch-title{font-size:36px;font-weight:700;color:var(--text);line-height:1.15;margin-bottom:12px;font-family:'Georgia',serif;letter-spacing:-.5px}
+.ch-outcome{font-size:15px;color:var(--teal);background:var(--teallt);padding:13px 18px;border-radius:8px;border-left:4px solid var(--teal);font-style:italic}
+
+/* ── TYPOGRAPHY ── */
+h2{font-size:22px;font-weight:700;color:var(--blue);margin:38px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--bluelt);font-family:'Georgia',serif}
+h3{font-size:17px;font-weight:700;color:var(--gray);margin:26px 0 10px}
+p{font-size:15px;color:var(--text);line-height:1.9;margin-bottom:14px}
+.story{background:var(--graylt);border-left:4px solid var(--gray);padding:18px 22px;border-radius:0 8px 8px 0;margin-bottom:26px;font-size:15px;line-height:1.9;font-style:italic}
+.story strong{color:var(--blue);font-style:normal}
+
+/* ── CALLOUT ── */
+.callout{border-radius:10px;padding:18px 22px;margin:22px 0;border-left:4px solid}
+.callout.blue{background:var(--bluelt);border-color:var(--blue)}
+.callout.teal{background:var(--teallt);border-color:var(--teal)}
+.callout.amber{background:var(--ambrlt);border-color:var(--amber)}
+.callout.coral{background:var(--corlt);border-color:var(--coral)}
+.callout.purp{background:var(--purplt);border-color:var(--purp)}
+.callout-title{font-size:13px;font-weight:700;margin-bottom:7px;text-transform:uppercase;letter-spacing:.05em}
+.callout.blue .callout-title{color:var(--blue)}
+.callout.teal .callout-title{color:var(--teal)}
+.callout.amber .callout-title{color:var(--amber)}
+.callout.coral .callout-title{color:var(--coral)}
+.callout.purp .callout-title{color:var(--purp)}
+.callout p{font-size:14px;margin-bottom:0}
+
+ul.book-list{margin:10px 0 18px;padding:0}
+ul.book-list li{font-size:15px;padding:5px 0;list-style:none;display:flex;gap:10px;line-height:1.65}
+ul.book-list li::before{content:"▸";color:var(--blue);flex-shrink:0;margin-top:2px}
+ol.book-list{padding-left:22px}
+ol.book-list li{font-size:15px;padding:5px 0;line-height:1.65}
+
+/* ── TOOL BOX ── */
+.tool-box{background:var(--ambrlt);border:1px solid rgba(184,114,15,.2);border-left:4px solid var(--amber);border-radius:10px;padding:20px 22px;margin:26px 0}
+.tool-box-title{font-size:13px;font-weight:700;color:var(--amber);margin-bottom:14px;text-transform:uppercase;letter-spacing:.05em}
+
+/* ── INTERACTIVE ELEMENTS ── */
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:9px 13px;background:#fff;border-radius:8px;border:1px solid var(--border);cursor:pointer;transition:all .15s;margin-bottom:7px}
+.check-item:hover{border-color:var(--amber)}
+.check-item.checked{background:#F0FBF6;border-color:var(--teal)}
+.check-item input[type=checkbox]{width:16px;height:16px;flex-shrink:0;margin-top:2px;accent-color:var(--teal);cursor:pointer}
+.check-item label{font-size:14px;color:var(--text);cursor:pointer;line-height:1.5}
+.check-item.checked label{color:var(--teald)}
+
+.assess-opt{padding:7px 15px;border:1px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;transition:all .15s;background:#fff;margin:3px}
+.assess-opt:hover{border-color:var(--blue);color:var(--blue)}
+.assess-opt.selected{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+.assess-result{padding:14px;background:var(--teallt);border-radius:8px;margin-top:12px;font-size:14px;color:var(--teald);display:none}
+.assess-result.show{display:block}
+
+textarea.reflection{width:100%;min-height:82px;padding:12px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;resize:vertical;color:var(--text);background:#fff;transition:border-color .15s;line-height:1.7}
+textarea.reflection:focus{outline:none;border-color:var(--blue)}
+input.refl-input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:14px;font-family:inherit;color:var(--text);background:#fff;transition:border-color .15s}
+input.refl-input:focus{outline:none;border-color:var(--blue)}
+
+.score-num{font-size:38px;font-weight:800;color:var(--blue)}
+.score-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden;margin:10px 0}
+.score-fill{height:100%;border-radius:4px;transition:width .5s}
+
+/* ── CLEAR PROTOCOL ── */
+.clear-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:16px 0}
+@media(max-width:700px){.clear-steps{grid-template-columns:1fr 1fr}}
+.clear-step{border-radius:10px;padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s;border:2px solid transparent}
+.clear-step:hover{transform:translateY(-2px)}
+.clear-letter{font-size:30px;font-weight:900;margin-bottom:6px}
+.clear-name{font-size:11px;font-weight:700;margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em}
+.c-step{background:#E8F2FC;border-color:#B5D4F4;color:var(--blue)}
+.l-step{background:#E0F5EE;border-color:#9FE1CB;color:var(--teal)}
+.e-step{background:#FDF0DC;border-color:#FAC775;color:var(--amber)}
+.a-step{background:#EEECFD;border-color:#CECBF6;color:var(--purp)}
+.r-step{background:#FCECEA;border-color:#F5C4B3;color:var(--coral)}
+
+/* ── RISK MATRIX ── */
+.risk-matrix{border-collapse:collapse;width:100%;font-size:13px}
+.risk-matrix th,.risk-matrix td{border:1px solid var(--border);padding:10px 12px;text-align:center}
+.risk-matrix th{background:var(--graylt);font-weight:700;color:var(--gray)}
+.risk-high{background:#FCECEA;color:#6B1A14;font-weight:600}
+.risk-med{background:#FDF0DC;color:#7A4A07}
+.risk-low{background:#E0F5EE;color:#0A5C45}
+
+/* ── CHAPTER NAV ── */
+.ch-nav{display:flex;justify-content:space-between;margin-top:52px;padding-top:24px;border-top:1px solid var(--border)}
+.ch-nav-btn{padding:10px 22px;border:1px solid var(--border);border-radius:8px;background:#fff;cursor:pointer;font-size:13px;font-family:inherit;color:var(--text);transition:all .15s;display:flex;align-items:center;gap:6px}
+.ch-nav-btn:hover{background:var(--bluelt);border-color:var(--blue);color:var(--blue)}
+.ch-nav-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ch-nav-btn.primary:hover{background:var(--blued)}
+
+.refs{margin-top:36px;padding-top:24px;border-top:1px solid var(--border)}
+.refs h3{font-size:13px;color:var(--muted);margin-bottom:12px;text-transform:uppercase;letter-spacing:.06em}
+.ref-item{font-size:12px;color:var(--muted);padding:4px 0;line-height:1.6;display:flex;gap:7px}
+.ref-num{color:var(--blue);font-weight:700;flex-shrink:0;font-size:11px;padding-top:1px}
+
+.ch-progress{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:12px}
+.ch-progress-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.ch-progress-fill{height:100%;background:var(--teal);border-radius:2px;transition:width .3s}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--gray);color:#fff;padding:10px 22px;border-radius:20px;font-size:13px;transition:transform .3s;z-index:999;pointer-events:none;letter-spacing:.02em}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:768px){
+  :root{--sidebar:0px}
+  #sidebar{transform:translateX(-100%)}
+  #sidebar.open{transform:translateX(0);width:85vw}
+  #main{margin-left:0}
+  .page{padding:24px 18px 60px}
+  .ch-title{font-size:26px}
+  .cover-card{padding:40px 28px 36px}
+  .cover-main-title{font-size:34px}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     BOOK COVER
+══════════════════════════════════════════════ -->
+<div id="book-cover" onclick="openBook()">
+  <div class="cover-stars" id="coverStars"></div>
+  <div class="cover-glow-ring"></div>
+  <div class="cover-glow-ring cover-glow-ring2"></div>
+
+  <div class="cover-card">
+    <div class="cover-top-rule"></div>
+    <div class="cover-eyebrow">Educational Leadership · Crisis Management</div>
+
+    <div class="cover-main-title">
+      Shadow<br>Protocols
+      <span class="cover-colon">— —</span>
+    </div>
+    <div class="cover-subtitle">
+      Managing Educational Crises<br>in the Age of Speed
+    </div>
+
+    <div class="cover-mid-rule">
+      <span></span><div class="cover-diamond"></div><span></span>
+    </div>
+
+    <div class="cover-meta-row">
+      <span class="cover-meta-pill">15 Chapters</span>
+      <span class="cover-meta-pill">58 Interactive Tools</span>
+      <span class="cover-meta-pill">57 Academic References</span>
+    </div>
+
+    <div class="cover-author-block">
+      <div class="cover-author-label">Author</div>
+      <div class="cover-author-name">Saleh Al-Ghamdi</div>
+      <div class="cover-year">2026</div>
+    </div>
+  </div>
+
+  <div class="cover-open-hint">Click anywhere to open the book</div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-header">
+    <span class="book-logo">Shadow Protocols</span>
+    <span class="book-sub">Crisis Management in Education</span>
+    <div class="progress-wrap">
+      <div class="progress-label">Your progress</div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:0%"></div></div>
+      <div class="progress-pct" id="progPct">0%</div>
+    </div>
+  </div>
+  <div class="nav-parts">
+    <div class="nav-item active" data-page="intro" onclick="goPage('intro',this)"><div class="nav-num">0</div>Introduction</div>
+    <div class="nav-part-label">Part I — Diagnosis</div>
+    <div class="nav-item" data-page="ch01" onclick="goPage('ch01',this)"><div class="nav-num">1</div>The 72-Hour Test</div>
+    <div class="nav-item" data-page="ch02" onclick="goPage('ch02',this)"><div class="nav-num">2</div>School Risk Mapping</div>
+    <div class="nav-item" data-page="ch03" onclick="goPage('ch03',this)"><div class="nav-num">3</div>The Leader Under Pressure</div>
+    <div class="nav-part-label">Part II — Structure</div>
+    <div class="nav-item" data-page="ch04" onclick="goPage('ch04',this)"><div class="nav-num">4</div>The Trust Protocol</div>
+    <div class="nav-item" data-page="ch05" onclick="goPage('ch05',this)"><div class="nav-num">5</div>Smart Delegation System</div>
+    <div class="nav-item" data-page="ch06" onclick="goPage('ch06',this)"><div class="nav-num">6</div>Culture as Infrastructure</div>
+    <div class="nav-part-label">Part III — Protocols</div>
+    <div class="nav-item" data-page="ch07" onclick="goPage('ch07',this)"><div class="nav-num">7</div>Emergency Playbook — CLEAR</div>
+    <div class="nav-item" data-page="ch08" onclick="goPage('ch08',this)"><div class="nav-num">8</div>Crisis Communication</div>
+    <div class="nav-item" data-page="ch09" onclick="goPage('ch09',this)"><div class="nav-num">9</div>The Decision Room</div>
+    <div class="nav-part-label">Part IV — Technology</div>
+    <div class="nav-item" data-page="ch10" onclick="goPage('ch10',this)"><div class="nav-num">10</div>Early Warning Radar</div>
+    <div class="nav-item" data-page="ch11" onclick="goPage('ch11',this)"><div class="nav-num">11</div>AI in 12 Crisis Scenarios</div>
+    <div class="nav-item" data-page="ch12" onclick="goPage('ch12',this)"><div class="nav-num">12</div>The Absent-Present Leader</div>
+    <div class="nav-part-label">Part V — Legacy</div>
+    <div class="nav-item" data-page="ch13" onclick="goPage('ch13',this)"><div class="nav-num">13</div>After-Action Review</div>
+    <div class="nav-item" data-page="ch14" onclick="goPage('ch14',this)"><div class="nav-num">14</div>The Resilient School Model</div>
+    <div class="nav-item" data-page="ch15" onclick="goPage('ch15',this)"><div class="nav-num">15</div>The Leader Who Leaves a Legacy</div>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     TOP BAR
+══════════════════════════════════════════════ -->
+<div id="topbar">
+  <span class="topbar-title" id="topTitle">Shadow Protocols</span>
+  <div class="topbar-nav">
+    <button class="tb-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰ Chapters</button>
+    <button class="tb-btn" id="markDoneBtn" onclick="markDone()" style="display:none">✓ Chapter Complete</button>
+    <button class="tb-btn primary" onclick="nextPage()">Next →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGES
+══════════════════════════════════════════════ -->
+<div id="main">
+
+<!-- INTRO -->
+<div class="page active" id="page-intro">
+  <div style="max-width:680px;margin:0 auto;padding:20px 0 40px">
+    <div style="font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:16px">Foreword</div>
+    <div style="font-size:40px;font-weight:700;color:var(--text);line-height:1.1;margin-bottom:20px;font-family:'Georgia',serif">Shadow Protocols</div>
+    <div style="font-size:18px;color:var(--teal);margin-bottom:32px;font-style:italic">Managing Educational Crises in the Age of Speed</div>
+    <div style="height:2px;width:60px;background:var(--gold);margin-bottom:32px"></div>
+    <p>When a school principal is asked, <em>"What happens to your school if you disappear for three days?"</em> — the answers diverge sharply. Some reply with confidence: "My team knows what to do." Others hesitate, then smile a painful smile. That smile was the starting point of this book.</p>
+    <p>This is not a book about catastrophic crises in the narrow sense. It is a book about leadership in a time when there is no longer the luxury of calm planning — no time to wait for crises to announce themselves. A crisis today may be the unexpected resignation of a star teacher, a sudden conflict with a parent, a surprising ministry directive, or a rumour spreading through a WhatsApp group in the middle of the night.</p>
+    <p>I wrote this book for the educational leader who wants to build a school that does not wait for them, a culture that does not collapse without them, and a system that does not stop when they do. I wrote it as a <strong>Playbook</strong> — a direct, practical guide — because a leader's time in the field is too precious to be spent reading theories that never land.</p>
+    <p>Every chapter begins with a real field story, passes through a documented theoretical framework, and arrives at tools ready for immediate application. The goal is not to survive the crisis — but to emerge from it a stronger institution.</p>
+    <div style="margin-top:48px;padding:28px 32px;background:linear-gradient(135deg,#0d2244,#1A5FA8);border-radius:12px;color:#fff;display:flex;gap:24px;flex-wrap:wrap">
+      <div style="text-align:center;min-width:80px"><div style="font-size:28px;font-weight:800;color:var(--gold)">15</div><div style="font-size:12px;opacity:.8">Chapters</div></div>
+      <div style="text-align:center;min-width:80px"><div style="font-size:28px;font-weight:800;color:var(--gold)">58</div><div style="font-size:12px;opacity:.8">Interactive Tools</div></div>
+      <div style="text-align:center;min-width:80px"><div style="font-size:28px;font-weight:800;color:var(--gold)">57</div><div style="font-size:12px;opacity:.8">Academic References</div></div>
+      <div style="text-align:center;min-width:80px"><div style="font-size:28px;font-weight:800;color:var(--gold)">5</div><div style="font-size:12px;opacity:.8">Parts</div></div>
+    </div>
+    <div style="margin-top:32px;text-align:right;font-style:italic;font-size:14px;color:var(--muted)">Saleh Al-Ghamdi · 2026</div>
+    <div class="ch-nav" style="margin-top:32px">
+      <div></div>
+      <button class="ch-nav-btn primary" onclick="goPage('ch01')">Begin Reading →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CH01 -->
+<div class="page" id="page-ch01">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part I</span><span class="ch-tag">Chapter 01</span></div>
+    <div class="ch-title">The 72-Hour Test</div>
+    <div class="ch-outcome">By the end of this chapter you will know exactly how fragile your school is — before the crisis hits.</div>
+  </div>
+
+  <div class="story"><strong>Two Schools, One Crisis:</strong> On the morning of a sudden strike, both principals were absent on the same day. At School A, the deputy immediately called a one-minute huddle, redistributed students, sent a calm parent message, and notified the district. Nobody asked where the principal was. At School B, teachers gathered outside an empty office waiting — students in corridors, parents calling non-stop. It took four hours for the principal to rush back. The difference was not the principal — it was the culture they had built.</div>
+
+  <h2>Why This Matters</h2>
+  <p>Mitroff & Anagnos (2001) argue that fragile organisations do not collapse in crises suddenly — their fragility accumulates during periods of calm without anyone noticing. School fragility has one common face: <strong>over-dependence on the leader as a single point of failure</strong>. Leithwood et al. (2004), in a study across 300 schools, found that distributed leadership reduces sensitivity to leader absence by 60%.</p>
+
+  <h3>Three Types of Organisational Dependency</h3>
+  <ul class="book-list">
+    <li><strong>Knowledge dependency:</strong> The principal is the only person who knows procedures and contacts</li>
+    <li><strong>Decision dependency:</strong> No decision is made without their sign-off</li>
+    <li><strong>Relationship dependency:</strong> All stakeholder relationships run through them alone</li>
+  </ul>
+
+  <div class="callout blue">
+    <div class="callout-title">Mitroff's Crisis Readiness Gap</div>
+    <p>Mitroff (2004) found that 83% of organisations believe they are crisis-ready, while only 17% actually are. The gap between felt readiness and actual readiness is the single greatest source of institutional fragility.</p>
+  </div>
+
+  <h2>Tool T-01: The 72-Hour Diagnostic Test</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">📋 Test Your School Right Now — 10 Diagnostic Questions (1 = Never, 5 = Always)</div>
+    <div id="t01-questions"></div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="tb-btn primary" onclick="calcT01()">Calculate My Score</button>
+      <button class="tb-btn" onclick="resetT01()">Reset</button>
+    </div>
+    <div id="t01-result" style="display:none;margin-top:16px">
+      <div style="text-align:center"><div class="score-num" id="t01-score">0</div><div style="font-size:13px;color:var(--muted)">out of 50</div></div>
+      <div class="score-bar"><div class="score-fill" id="t01-bar" style="width:0%"></div></div>
+      <div class="assess-result show" id="t01-msg"></div>
+    </div>
+  </div>
+
+  <h2>Playbook: The 72-Hour Protocol</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">✅ Readiness Checklist — Complete with Your Team This Week</div>
+    <div id="cl01"></div>
+    <div class="ch-progress"><span id="cl01-pct">0%</span><div class="ch-progress-bar"><div class="ch-progress-fill" id="cl01-fill" style="width:0%"></div></div><span>complete</span></div>
+  </div>
+
+  <h3>Reflection</h3>
+  <p>Answer honestly: If you were gone tomorrow for three days — what worries you most?</p>
+  <textarea class="reflection" id="ref01" placeholder="Write here..." onchange="saveRef('ref01')"></textarea>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Mitroff, I. I., & Anagnos, G. (2001). <em>Managing crises before they happen.</em> AMACOM.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Leithwood, K., Louis, K. S., Anderson, S., & Wahlstrom, K. (2004). <em>How leadership influences student learning.</em> Wallace Foundation.</div>
+    <div class="ref-item"><span class="ref-num">[3]</span>Taleb, N. N. (2012). <em>Antifragile: Things that gain from disorder.</em> Random House.</div>
+    <div class="ref-item"><span class="ref-num">[4]</span>Spillane, J. P. (2006). <em>Distributed leadership.</em> Jossey-Bass.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('intro')">← Introduction</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch02')">Next: Risk Mapping →</button>
+  </div>
+</div>
+
+<!-- CH02 -->
+<div class="page" id="page-ch02">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part I</span><span class="ch-tag">Chapter 02</span></div>
+    <div class="ch-title">School Risk Mapping</div>
+    <div class="ch-outcome">You will have a living risk map for your school that is updated every term.</div>
+  </div>
+  <div class="story"><strong>The Silent Crisis:</strong> It had been accumulating like snow on the rooftops for two months. A star teacher resigns, then another, results dip, then a rumour spreads in parent groups. When the inspector arrived mid-semester, the principal wasn't ready to answer any of it — because none of it had been classified as a "crisis" in his mind. This is what crisis scholars call a <em>Silent Crisis</em>.</div>
+
+  <h2>A Three-Dimensional Crisis Taxonomy</h2>
+  <p>Boin et al. (2005) offer a framework that maps crises across three dimensions — essential for choosing the right response:</p>
+  <ul class="book-list">
+    <li><strong>Speed of onset:</strong> Sudden (explosion), Creeping (gradual), Cyclic (recurring)</li>
+    <li><strong>Depth of impact:</strong> Procedural (disrupts operations), Structural (threatens the system), Cultural (erodes identity)</li>
+    <li><strong>Predictability:</strong> Foreseeable, Signal-detectable, Black Swan (complete surprise)</li>
+  </ul>
+
+  <div class="callout teal">
+    <div class="callout-title">Reading Weak Signals (Weick & Sutcliffe, 2007)</div>
+    <p>High-reliability organisations distinguish themselves by their ability to read <em>weak signals</em> — small behavioural changes that precede a crisis by weeks or months. The leader who reads these signals possesses an invaluable resource: <strong>time</strong>.</p>
+  </div>
+
+  <h2>Tool T-04: Interactive Risk Matrix</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">📊 Map Your School's Risks — Add and Classify Threats</div>
+    <div style="overflow-x:auto;margin-bottom:16px">
+      <table class="risk-matrix">
+        <tr><th>Probability / Impact</th><th>Low Impact</th><th>Medium Impact</th><th>High Impact</th></tr>
+        <tr><td><strong>High probability</strong></td><td class="risk-med">Monitor</td><td class="risk-high">Top Priority</td><td class="risk-high">Top Priority</td></tr>
+        <tr><td><strong>Medium probability</strong></td><td class="risk-low">Watch</td><td class="risk-med">Pre-plan</td><td class="risk-high">High Priority</td></tr>
+        <tr><td><strong>Low probability</strong></td><td class="risk-low">Disregard</td><td class="risk-low">Watch</td><td class="risk-med">Prepare scenarios</td></tr>
+      </table>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="riskInput" type="text" placeholder="Enter a potential risk..." style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit;min-width:160px">
+      <select id="riskProb" style="padding:8px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit">
+        <option>High probability</option><option>Medium</option><option>Low</option>
+      </select>
+      <select id="riskImpact" style="padding:8px;border:1px solid var(--border);border-radius:6px;font-size:13px;font-family:inherit">
+        <option>High impact</option><option>Medium</option><option>Low</option>
+      </select>
+      <button class="tb-btn primary" onclick="addRisk()">Add</button>
+    </div>
+    <div id="riskList" style="margin-top:12px;display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Boin, A., Hart, P., Stern, E., & Sundelius, B. (2005). <em>The politics of crisis management.</em> Cambridge University Press.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Weick, K. E., & Sutcliffe, K. M. (2007). <em>Managing the unexpected</em> (2nd ed.). Jossey-Bass.</div>
+    <div class="ref-item"><span class="ref-num">[3]</span>Pearson, C. M., & Clair, J. A. (1998). Reframing crisis management. <em>Academy of Management Review, 23</em>(1), 59–76.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch01')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch03')">Next: Leader Under Pressure →</button>
+  </div>
+</div>
+
+<!-- CH03 -->
+<div class="page" id="page-ch03">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part I</span><span class="ch-tag">Chapter 03</span></div>
+    <div class="ch-title">The Leader Under Pressure — Know Yourself</div>
+    <div class="ch-outcome">You will know precisely how your brain performs in crises — and how to improve it.</div>
+  </div>
+  <div class="story"><strong>Two Decisions, Two Outcomes:</strong> When both principals received news of an exam leak simultaneously, the first closed his phone, took three deep breaths, wrote "What I know — What I don't know — What to do now" on a notepad in two minutes, then called the district. The second answered every incoming call while trying to think. By day's end, the first was managing the situation. The second was being managed by it.</div>
+
+  <h2>The Neuroscience of High-Stakes Pressure</h2>
+  <p>Kahneman (2011) shows that acute stress activates <em>System 1</em> (fast, reactive thinking) and temporarily impairs <em>System 2</em> (slow, analytical thinking). In leadership terms this translates to: rushed decisions, hypersensitivity to criticism, narrowed perception of available options. Goleman (2002) notes that emotionally intelligent leaders recognise this shift — and have mechanisms to manage it.</p>
+
+  <div class="callout purp">
+    <div class="callout-title">The Leadership Pressure Triad</div>
+    <p><strong>Time pressure</strong> — limited time narrows visible options. <strong>Ambiguity</strong> — information gaps raise anxiety and push toward premature closure. <strong>Accountability weight</strong> — knowing your error will harm others amplifies stress physiologically.</p>
+  </div>
+
+  <h2>Tool T-08: Discover Your Stress Response Pattern</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">🧠 Find Your Personal Crisis Response Style</div>
+    <div id="t08-questions"></div>
+    <button class="tb-btn primary" style="margin-top:14px" onclick="calcT08()">Reveal My Pattern</button>
+    <div id="t08-result" style="display:none;margin-top:14px"></div>
+  </div>
+
+  <h2>Tool T-09: The 90-Second Reset Protocol</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">⏱️ Practice the Mental Reset — Step Through the Protocol</div>
+    <div class="clear-steps" id="s90-steps"></div>
+    <div id="s90-detail" style="margin-top:14px;padding:14px;background:#fff;border-radius:8px;border:1px solid var(--border);font-size:14px;min-height:60px;line-height:1.8"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="tb-btn" id="s90-prev" onclick="s90Nav(-1)">← Previous</button>
+      <button class="tb-btn primary" id="s90-next" onclick="s90Nav(1)">Next →</button>
+      <button class="tb-btn" onclick="startTimer90()" id="timerBtn">▶ Start Timer (90 sec)</button>
+    </div>
+    <div id="timerDisplay" style="font-size:36px;font-weight:800;color:var(--blue);text-align:center;margin-top:12px;display:none"></div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Kahneman, D. (2011). <em>Thinking, fast and slow.</em> Farrar, Straus and Giroux.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Goleman, D. (2002). <em>Primal leadership.</em> Harvard Business School Press.</div>
+    <div class="ref-item"><span class="ref-num">[3]</span>Lazarus, R. S., & Folkman, S. (1984). <em>Stress, appraisal, and coping.</em> Springer.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch02')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch04')">Part II: The Trust Protocol →</button>
+  </div>
+</div>
+
+<!-- CH04 -->
+<div class="page" id="page-ch04">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part II</span><span class="ch-tag">Chapter 04</span></div>
+    <div class="ch-title">The Trust Protocol</div>
+    <div class="ch-outcome">Build an internal trust network that functions as a genuine safety net — even without you.</div>
+  </div>
+  <div class="story"><strong>When Trust Is the Only Capital:</strong> When a merger was announced for two schools, one faced outrage and resistance, the other adapted smoothly and began planning immediately. The difference: the second principal had spent three years investing in trust — honest in bad news, consistent with promises, fair in decisions. When the hard decision came, he drew from his account, not from an empty pocket.</div>
+
+  <h2>Trust as Institutional Infrastructure</h2>
+  <p>Bryk & Schneider (2002), studying 400 Chicago schools over five years, found that the level of <em>relational trust</em> between principals and teachers is the strongest predictor of improved student outcomes — stronger than financial resources or training programmes.</p>
+
+  <div class="callout teal">
+    <div class="callout-title">Five Dimensions of Trust (Tschannen-Moran, 2004)</div>
+    <p><strong>Benevolence</strong> — genuine care for others' wellbeing · <strong>Honesty</strong> — alignment of word and action · <strong>Openness</strong> — sharing information freely · <strong>Reliability</strong> — keeping commitments · <strong>Competence</strong> — demonstrating capability. The collapse of any single dimension damages overall trust.</p>
+  </div>
+
+  <h2>Tool T-11: Institutional Trust Thermometer</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">🌡️ Rate Your School's Trust Level on Each Dimension (1–10)</div>
+    <div id="t11-sliders"></div>
+    <button class="tb-btn primary" style="margin-top:14px" onclick="calcTrust()">Calculate Trust Index</button>
+    <div id="t11-result" style="display:none;margin-top:14px"></div>
+  </div>
+
+  <h2>Playbook: Building Trust Capital</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">✅ Daily Trust-Building Practices</div>
+    <div id="cl04"></div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Bryk, A. S., & Schneider, B. (2002). <em>Trust in schools.</em> Russell Sage Foundation.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Tschannen-Moran, M. (2004). <em>Trust matters.</em> Jossey-Bass.</div>
+    <div class="ref-item"><span class="ref-num">[3]</span>Covey, S. M. R. (2006). <em>The speed of trust.</em> Free Press.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch03')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch05')">Next: Delegation System →</button>
+  </div>
+</div>
+
+<!-- CH05 -->
+<div class="page" id="page-ch05">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part II</span><span class="ch-tag">Chapter 05</span></div>
+    <div class="ch-title">The Smart Delegation System</div>
+    <div class="ch-outcome">A clear system defining who decides what — when you are not there.</div>
+  </div>
+  <div class="story"><strong>The Most Valuable 72 Hours:</strong> When the principal returned from an unexpected trip, he found the school running normally — a parent dispute had been resolved independently and a conflict between two teachers arrived only as a brief summary report. He said: "Those were the best three days because I realised I had built something larger than myself."</div>
+
+  <h2>The RACI Matrix — Interactive Builder</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">📋 Build Your School's RACI Matrix — Who Does What?</div>
+    <div style="overflow-x:auto">
+      <table class="risk-matrix" id="raciTable">
+        <tr><th>Decision / Task</th><th>Responsible (R)</th><th>Accountable (A)</th><th>Consulted (C)</th><th>Informed (I)</th></tr>
+      </table>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+      <input id="raciTask" type="text" placeholder="Enter a decision or task..." style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit;min-width:140px">
+      <input id="raciR" type="text" placeholder="R" style="width:72px;padding:8px;border:1px solid var(--border);border-radius:6px;font-size:13px">
+      <input id="raciA" type="text" placeholder="A" style="width:72px;padding:8px;border:1px solid var(--border);border-radius:6px;font-size:13px">
+      <input id="raciC" type="text" placeholder="C" style="width:72px;padding:8px;border:1px solid var(--border);border-radius:6px;font-size:13px">
+      <input id="raciI" type="text" placeholder="I" style="width:72px;padding:8px;border:1px solid var(--border);border-radius:6px;font-size:13px">
+      <button class="tb-btn primary" onclick="addRaci()">Add Row</button>
+    </div>
+  </div>
+
+  <h3>The Delegation Ladder</h3>
+  <ul class="book-list">
+    <li><strong>Level 1 — Tasks:</strong> "Do exactly this, exactly as I say"</li>
+    <li><strong>Level 2 — Style:</strong> "Achieve this goal in whatever way you judge appropriate"</li>
+    <li><strong>Level 3 — Bounded Decision:</strong> "Decide, act, then tell me"</li>
+    <li><strong>Level 4 — Full Ownership:</strong> "This is entirely your domain — you are fully responsible"</li>
+  </ul>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Gronn, P. (2002). Distributed leadership as a unit of analysis. <em>Leadership Quarterly, 13</em>(4), 423–451.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Yukl, G. (2013). <em>Leadership in organizations</em> (8th ed.). Pearson.</div>
+    <div class="ref-item"><span class="ref-num">[3]</span>Harris, A. (2008). <em>Distributed school leadership.</em> Routledge.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch04')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch06')">Next: Culture as Infrastructure →</button>
+  </div>
+</div>
+
+<!-- CH06 -->
+<div class="page" id="page-ch06">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part II</span><span class="ch-tag">Chapter 06</span></div>
+    <div class="ch-title">Culture as Infrastructure</div>
+    <div class="ch-outcome">Build a school culture that operates autonomously — even in your complete absence.</div>
+  </div>
+  <div class="story"><strong>A School Without a Leader:</strong> In a one-month experiment, a principal was granted paid leave with the condition of zero contact except in genuine emergencies. On return: daily attendance had risen, a volunteer group had organised a courtyard beautification project, and a teacher had independently piloted a new pedagogical approach. The evaluator asked: "How do you explain this?" He replied: "Simply — my team realised they could."</div>
+
+  <p>Schein (2010) defines organisational culture as "a pattern of shared basic assumptions." Crisis reveals the third layer — the real assumptions. Deal & Peterson (1999) found across hundreds of schools that strong school culture produces informal coordination, belonging that exceeds material incentives, and quality continuity regardless of leadership changes.</p>
+
+  <div class="callout purp">
+    <div class="callout-title">The Institutional Narrative as Crisis Armour</div>
+    <p>Denning (2007) demonstrates that organisations with a strong internal narrative ("We endure") recover from crisis significantly faster than those with weak identity. Building that narrative is the leader's responsibility in peacetime.</p>
+  </div>
+
+  <h2>Tool T-20: Build Your Institutional Narrative</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">✍️ Answer These Four Questions to Craft Your School's Story</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:5px">1. What is the biggest challenge your school has overcome in the last five years?</label>
+      <textarea class="reflection" id="narQ1" placeholder="Write here..." onchange="saveRef('narQ1')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:5px">2. What one sentence describes your school's identity?</label>
+      <textarea class="reflection" id="narQ2" placeholder="Example: We are the school that leaves no student behind..." style="min-height:60px" onchange="saveRef('narQ2')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:5px">3. Who is the internal hero of your school — and what is their story?</label>
+      <textarea class="reflection" id="narQ3" placeholder="Write here..." onchange="saveRef('narQ3')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:5px">4. What do you want teachers to say about your school five years after you have gone?</label>
+      <textarea class="reflection" id="narQ4" placeholder="Write here..." onchange="saveRef('narQ4')"></textarea></div>
+    </div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Schein, E. H. (2010). <em>Organizational culture and leadership</em> (4th ed.). Jossey-Bass.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Deal, T. E., & Peterson, K. D. (1999). <em>Shaping school culture.</em> Jossey-Bass.</div>
+    <div class="ref-item"><span class="ref-num">[3]</span>Denning, S. (2007). <em>The secret language of leadership.</em> Jossey-Bass.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch05')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch07')">Part III: The CLEAR Protocol →</button>
+  </div>
+</div>
+
+<!-- CH07 -->
+<div class="page" id="page-ch07">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part III</span><span class="ch-tag">Chapter 07</span></div>
+    <div class="ch-title">The Emergency Playbook — CLEAR System</div>
+    <div class="ch-outcome">A living response system that lives in your team's minds — not in a desk drawer.</div>
+  </div>
+  <div class="story"><strong>The Manual Nobody Reads:</strong> In nearly every school there exists an "Emergency Manual" in the principal's drawer — documented, numbered, stamped. I asked a deputy when he had last read it. He laughed: "The day it was printed." When the real crisis hit, no one opened it — not because they were lazy, but because crisis time is not reading time.</div>
+
+  <h2>The CLEAR Protocol — Interactive</h2>
+  <p>Click each step to reveal detailed action instructions. Print the card for your team.</p>
+  <div class="tool-box">
+    <div class="tool-box-title">🚨 CLEAR — The Five-Step Crisis Protocol</div>
+    <div class="clear-steps" id="clearSteps"></div>
+    <div id="clearDetail" style="margin-top:14px;padding:16px;background:#fff;border-radius:8px;border:1px solid var(--border);font-size:14px;line-height:1.9;min-height:80px"></div>
+    <div style="margin-top:12px"><button class="tb-btn" onclick="window.print()">🖨️ Print CLEAR Card</button></div>
+  </div>
+
+  <h2>Tool T-24: Zero-Hour Checklist</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">⏰ The 20 Steps in the First Hour of Any Crisis</div>
+    <div id="cl07"></div>
+    <div class="ch-progress"><span id="cl07-pct">0%</span><div class="ch-progress-bar"><div class="ch-progress-fill" id="cl07-fill" style="width:0%"></div></div></div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Lagadec, P. (1993). <em>Preventing chaos in a crisis.</em> McGraw-Hill.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Coombs, W. T. (2007). <em>Ongoing crisis communication</em> (2nd ed.). SAGE.</div>
+    <div class="ref-item"><span class="ref-num">[3]</span>Mitroff, I. I. (2004). <em>Crisis leadership.</em> Wiley.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch06')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch08')">Next: Crisis Communication →</button>
+  </div>
+</div>
+
+<!-- CH08 -->
+<div class="page" id="page-ch08">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part III</span><span class="ch-tag">Chapter 08</span></div>
+    <div class="ch-title">Crisis Communication — Speak While the World Burns</div>
+    <div class="ch-outcome">Know exactly what to say to each stakeholder group — and when.</div>
+  </div>
+  <div class="story"><strong>One Hour That Turned Public Opinion:</strong> The principal who responded within 20 minutes with "what we know, what we're doing, when we'll update you" watched the rumour dissolve into praise. The principal who stayed silent for hours found the false narrative had multiplied. Same crisis, opposite communication — opposite outcomes.</div>
+
+  <div class="callout coral">
+    <div class="callout-title">The Four-Message Crisis Template (Coombs, 2007)</div>
+    <p><strong>1)</strong> What we know right now (verified facts only) · <strong>2)</strong> What we don't yet know (honest acknowledgement) · <strong>3)</strong> What we are doing right now (one clear action) · <strong>4)</strong> When we will update you (specific time). This template closes the information vacuum that rumours fill.</p>
+  </div>
+
+  <h2>Tool T-27: Crisis Message Generator</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">📝 Generate a Ready-to-Send Crisis Message</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div>
+        <label style="font-size:12px;font-weight:700;color:var(--amber);display:block;margin-bottom:5px">Crisis Type</label>
+        <select id="crisisType" style="width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-size:14px;font-family:inherit" onchange="updateTemplate()">
+          <option value="accident">Sudden Accident / Incident</option>
+          <option value="teacher">Unexpected Teacher Resignation</option>
+          <option value="leak">Information Leak</option>
+          <option value="parent">Parent Complaint</option>
+          <option value="health">Medical Emergency</option>
+          <option value="results">Academic Results Decline</option>
+        </select>
+      </div>
+      <div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:16px;font-size:14px;line-height:1.9;white-space:pre-line" id="crisisTemplate"></div>
+      <button class="tb-btn" onclick="copyTemplate()">📋 Copy Message</button>
+    </div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Coombs, W. T. (2007). <em>Ongoing crisis communication.</em> SAGE Publications.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Seeger, M. W., Sellnow, T. L., & Ulmer, R. R. (2003). <em>Communication and organizational crisis.</em> Praeger.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch07')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch09')">Next: The Decision Room →</button>
+  </div>
+</div>
+
+<!-- CH09 -->
+<div class="page" id="page-ch09">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part III</span><span class="ch-tag">Chapter 09</span></div>
+    <div class="ch-title">The Decision Room — Choosing Under Complete Ambiguity</div>
+    <div class="ch-outcome">Make good-enough decisions at the right time — without complete information.</div>
+  </div>
+  <div class="story"><strong>A Decision on Half the Facts:</strong> Faced with a playground incident involving multiple students, the principal chose to send a brief interim message to parents before the full medical report arrived. She said later: "I knew I risked some confusion — but I judged that delay would create greater alarm."</div>
+
+  <div class="callout blue">
+    <div class="callout-title">The Good-Enough Decision Principle (Simon, 1955)</div>
+    <p>Simon distinguishes between <em>optimising</em> (finding the perfect choice) and <em>satisficing</em> (finding a sufficiently good choice). In crisis, a good-enough decision taken at the right time surpasses the perfect decision taken too late. The criterion shifts from "what is the best possible decision?" to "what is the best decision I can make <em>right now</em> with what I <em>know right now</em>?"</p>
+  </div>
+
+  <h2>Tool T-31: The Rapid Crisis Decision Card</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">⚡ Work Through the Five Clarifying Questions</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">1. What harm occurs if I don't decide right now?</label>
+      <textarea class="reflection" id="dq1" style="min-height:56px" placeholder="Write here..." onchange="saveRef('dq1')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">2. What is the one piece of information that would change my decision? Can I get it in 10 minutes?</label>
+      <textarea class="reflection" id="dq2" style="min-height:56px" placeholder="Write here..." onchange="saveRef('dq2')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">3. Who is directly affected? Have I told them?</label>
+      <textarea class="reflection" id="dq3" style="min-height:56px" placeholder="Write here..." onchange="saveRef('dq3')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">4. Is this decision reversible? (Reversible → prioritise speed; Irreversible → prioritise certainty)</label>
+      <div style="display:flex;gap:8px;margin-top:4px">
+        <button class="tb-btn" id="revYes" onclick="setRev(true)">Yes — Reversible</button>
+        <button class="tb-btn" id="revNo" onclick="setRev(false)">No — Irreversible</button>
+      </div></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">5. Who must be consulted? (5-minute rapid consult is feasible)</label>
+      <textarea class="reflection" id="dq5" style="min-height:56px" placeholder="Write here..." onchange="saveRef('dq5')"></textarea></div>
+    </div>
+    <div id="decisionSummary" style="display:none;margin-top:14px;padding:14px;background:var(--teallt);border-radius:8px;font-size:14px;color:var(--teald)"></div>
+    <button class="tb-btn primary" style="margin-top:12px" onclick="buildDecision()">Generate Decision Summary</button>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Simon, H. A. (1955). A behavioral model of rational choice. <em>Quarterly Journal of Economics, 69</em>(1), 99–118.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Klein, G. (1999). <em>Sources of power: How people make decisions.</em> MIT Press.</div>
+    <div class="ref-item"><span class="ref-num">[3]</span>Kahneman, D. (2011). <em>Thinking, fast and slow.</em> Farrar, Straus and Giroux.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch08')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch10')">Part IV: Technology →</button>
+  </div>
+</div>
+
+<!-- CH10 -->
+<div class="page" id="page-ch10">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part IV</span><span class="ch-tag">Chapter 10</span></div>
+    <div class="ch-title">The Early Warning Radar</div>
+    <div class="ch-outcome">See the crisis coming before it arrives — through live school data.</div>
+  </div>
+  <div class="story"><strong>Why Were the Results a Surprise?</strong> When national test scores came back below expectations, the principal said: "I had no idea." Yet when we reviewed the school data together, the signals had been present for months: gradual attendance dips in Mathematics, declining homework completion rates, a spike in office referrals. The data had been screaming — there was simply no system converting the screaming into an alarm.</div>
+
+  <h2>Tool T-36: Early Warning Indicators Dashboard</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">📊 Enter Your Weekly School Values — Watch the Alerts</div>
+    <div id="earlyWarning"></div>
+  </div>
+
+  <div class="callout purp">
+    <div class="callout-title">Recommended Digital Tools</div>
+    <p>Google Looker Studio or Power BI for custom dashboards · Student Information Systems (SIS) for attendance and performance tracking · School climate survey platforms (Tripod, YouthTruth) · Parent communication platforms with analytics.</p>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Holmes, W., Bialik, M., & Fadel, C. (2019). <em>Artificial intelligence in education.</em> Center for Curriculum Redesign.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Seldon, A., & Abidoye, O. (2018). <em>The fourth education revolution.</em> University of Buckingham Press.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch09')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch11')">Next: AI in Crisis Scenarios →</button>
+  </div>
+</div>
+
+<!-- CH11 -->
+<div class="page" id="page-ch11">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part IV</span><span class="ch-tag">Chapter 11</span></div>
+    <div class="ch-title">AI in 12 Crisis Scenarios</div>
+    <div class="ch-outcome">Deploy AI immediately in 12 different emergency situations.</div>
+  </div>
+  <div class="story"><strong>20 Minutes Instead of 3 Hours:</strong> With AI assistance, the principal completed three official reports in 20 minutes, reviewed and edited them in 15 minutes. He saved two hours and 25 minutes — time he reinvested in managing the actual situation, not the paperwork.</div>
+
+  <div class="callout coral">
+    <div class="callout-title">Ethical Boundaries — What AI Must Never Decide</div>
+    <p>Decisions that directly touch student safety · Disciplinary actions against individuals · Emotionally sensitive communication with families · Official institutional representation. These remain irreducibly human judgements.</p>
+  </div>
+
+  <h2>Tool T-39: AI Prompt Library for Crisis Management</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">🤖 Select a Scenario — Copy the Ready-to-Use Prompt</div>
+    <div id="aiPrompts"></div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Luckin, R., Holmes, W., Griffiths, M., & Forcier, L. B. (2016). <em>Intelligence unleashed.</em> Pearson.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Holmes, W., Bialik, M., & Fadel, C. (2019). <em>Artificial intelligence in education.</em> Center for Curriculum Redesign.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch10')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch12')">Next: The Absent-Present Leader →</button>
+  </div>
+</div>
+
+<!-- CH12 -->
+<div class="page" id="page-ch12">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part IV</span><span class="ch-tag">Chapter 12</span></div>
+    <div class="ch-title">The Absent-Present Leader</div>
+    <div class="ch-outcome">Lead your school with full effectiveness from anywhere in the world.</div>
+  </div>
+  <div class="story"><strong>3,000 Kilometres Doesn't Make Absence:</strong> The principal checked in at the agreed time, reviewed the situation report in three minutes, issued two clear decisions, and returned to his overseas meeting. His deputy said: "We acted as though he was in the next room."</div>
+
+  <h2>Tool T-43: The Smart Absence Protocol</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">✈️ Complete This Protocol Before Any Trip</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">1. Deputy leader (full name)</label>
+      <input class="refl-input" id="dep1" type="text" placeholder="Name of acting leader..." onchange="saveRef('dep1')"></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">2. Fixed daily check-in time</label>
+      <input class="refl-input" id="dep2" type="text" placeholder="Example: Every day at 8:00 AM local time" onchange="saveRef('dep2')"></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">3. Immediate escalation criteria (when to call immediately)</label>
+      <textarea class="reflection" id="dep3" style="min-height:60px" placeholder="List situations requiring immediate contact..." onchange="saveRef('dep3')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">4. Decisions the deputy may take autonomously</label>
+      <textarea class="reflection" id="dep4" style="min-height:60px" placeholder="List delegated decisions..." onchange="saveRef('dep4')"></textarea></div>
+      <button class="tb-btn primary" onclick="printDeparture()">🖨️ Print Absence Protocol</button>
+    </div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Avolio, B. J., & Kahai, S. S. (2003). Adding the 'e' to e-leadership. <em>Organizational Dynamics, 31</em>(4), 325–338.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Malhotra, A., Majchrzak, A., & Rosen, B. (2007). Leading virtual teams. <em>Academy of Management Perspectives, 21</em>(1), 60–70.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch11')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch13')">Part V: Legacy →</button>
+  </div>
+</div>
+
+<!-- CH13 -->
+<div class="page" id="page-ch13">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part V</span><span class="ch-tag">Chapter 13</span></div>
+    <div class="ch-title">After-Action Review — The AAR System</div>
+    <div class="ch-outcome">Turn every crisis into a permanent institutional asset.</div>
+  </div>
+  <div class="story"><strong>A School That Learns:</strong> "Not for accountability — for learning." In one hour the team documented three core lessons that entered the school's institutional protocol. When a comparable crisis struck a year later, the response was forty minutes faster.</div>
+
+  <h2>Tool T-47: The Living AAR Document</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">📖 Complete Within 72 Hours of a Crisis Ending</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">Crisis name and date</label>
+      <input class="refl-input" id="aar0" type="text" placeholder="Example: Exam Leak Incident — March 2026" onchange="saveRef('aar0')"></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">1. What did we plan to do?</label>
+      <textarea class="reflection" id="aar1" placeholder="The original protocol and intended actions..." onchange="saveRef('aar1')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">2. What actually happened?</label>
+      <textarea class="reflection" id="aar2" placeholder="Objective facts only — no evaluation..." onchange="saveRef('aar2')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">3. What was the gap — and why?</label>
+      <textarea class="reflection" id="aar3" placeholder="Honest analysis of gaps..." onchange="saveRef('aar3')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:4px">4. What will we change in our protocols? (Specific, owned, dated actions)</label>
+      <textarea class="reflection" id="aar4" placeholder="List specific improvement decisions with owners and deadlines..." onchange="saveRef('aar4')"></textarea></div>
+      <button class="tb-btn primary" onclick="printAAR()">🖨️ Print AAR Document</button>
+    </div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Darling, M., Parry, C., & Moore, J. (2005). Learning in the thick of it. <em>Harvard Business Review, 83</em>(7), 84–92.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Senge, P. M. (1990). <em>The fifth discipline.</em> Doubleday.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch12')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch14')">Next: The Resilient School →</button>
+  </div>
+</div>
+
+<!-- CH14 -->
+<div class="page" id="page-ch14">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part V</span><span class="ch-tag">Chapter 14</span></div>
+    <div class="ch-title">The Resilient School Model — Five Systems</div>
+    <div class="ch-outcome">Measure your school's institutional health and build a roadmap for improvement.</div>
+  </div>
+  <div class="story"><strong>The School That Doesn't Break:</strong> Over three years the school faced a pandemic, a leadership change, a budget cut, the death of a beloved teacher, and a full curriculum reform. Each time it recovered. Each time it emerged with stronger systems. The new principal's answer: "It wasn't my doing — it was built before I arrived. Every predecessor left something better than they found."</div>
+
+  <h2>Tool T-51: School Resilience Scale</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">🏫 Rate Each of the Five Systems (1–10)</div>
+    <div id="resilienceSliders"></div>
+    <button class="tb-btn primary" style="margin-top:14px" onclick="calcResilience()">Calculate Resilience Index</button>
+    <div id="resilienceResult" style="display:none;margin-top:14px"></div>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Zolli, A., & Healy, A. M. (2012). <em>Resilience: Why things bounce back.</em> Free Press.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Hargreaves, A., & Fink, D. (2006). <em>Sustainable leadership.</em> Jossey-Bass.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch13')">← Previous</button>
+    <button class="ch-nav-btn primary" onclick="goPage('ch15')">Final Chapter: The Legacy →</button>
+  </div>
+</div>
+
+<!-- CH15 -->
+<div class="page" id="page-ch15">
+  <div class="ch-header">
+    <div class="ch-badge"><span class="ch-part">Part V</span><span class="ch-tag">Chapter 15</span></div>
+    <div class="ch-title">The Leader Who Leaves a Legacy</div>
+    <div class="ch-outcome">Write clearly what you will leave behind — and start building it today.</div>
+  </div>
+  <div class="story"><strong>The Report Nobody Writes:</strong> In a small storage room in an old school library, the new principal found a folder: "A Letter to Whoever Comes After Me." Written by a predecessor ten years earlier. It listed the team's greatest strengths, the recurring challenges, and three teachers described as "the bedrock — rely on them." The new principal read it three times. He told me: "I never met that man — but he saved me six months of discovery."</div>
+
+  <h2>Tool T-55: Writing Your Personal Institutional Legacy</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">🌟 The Four Legacy Questions — Answer with Complete Honesty</div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:5px">1. What is the one thing that — if you accomplished it in this school — would make your presence worth it?</label>
+      <textarea class="reflection" id="leg1" placeholder="Write here..." onchange="saveRef('leg1')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:5px">2. Who are the three people whose success after your departure would give you complete satisfaction?</label>
+      <textarea class="reflection" id="leg2" placeholder="Names and why you chose them..." onchange="saveRef('leg2')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:5px">3. Which protocol — if it outlived you — would save your school from at least one future crisis?</label>
+      <textarea class="reflection" id="leg3" placeholder="Write here..." onchange="saveRef('leg3')"></textarea></div>
+      <div><label style="font-size:13px;font-weight:700;color:var(--amber);display:block;margin-bottom:5px">4. What story do you want told about your tenure in the staffroom ten years after you have left?</label>
+      <textarea class="reflection" id="leg4" placeholder="Write here..." onchange="saveRef('leg4')"></textarea></div>
+    </div>
+  </div>
+
+  <h2>Tool T-58: A Letter to Whoever Comes After Me</h2>
+  <div class="tool-box">
+    <div class="tool-box-title">✉️ Begin Writing Your Letter — Update It Every Year</div>
+    <textarea class="reflection" id="letter" style="min-height:220px" placeholder="Dear Successor,&#10;&#10;I write to you from an experience I lived in this school...&#10;&#10;The most important thing I want you to know is..." onchange="saveRef('letter')"></textarea>
+    <button class="tb-btn primary" style="margin-top:10px" onclick="printLetter()">🖨️ Print the Letter</button>
+  </div>
+
+  <div style="text-align:center;padding:44px 24px;background:linear-gradient(135deg,#0d2244,#1A5FA8);border-radius:16px;margin-top:36px;color:#fff">
+    <div style="font-size:30px;font-weight:700;margin-bottom:12px;font-family:'Georgia',serif">You Have Completed the Book</div>
+    <div style="font-size:15px;opacity:.8;max-width:480px;margin:0 auto 24px;line-height:1.8">True leadership is measured by what endures after departure — not by what stops. Begin today building what is worth enduring.</div>
+    <div style="font-size:13px;color:var(--gold);margin-bottom:20px;letter-spacing:.06em">Saleh Al-Ghamdi · 2026</div>
+    <button class="tb-btn" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3);font-size:14px;padding:10px 24px;border-radius:10px" onclick="goPage('intro')">← Return to Introduction</button>
+  </div>
+
+  <div class="refs">
+    <h3>References</h3>
+    <div class="ref-item"><span class="ref-num">[1]</span>Kouzes, J. M., & Posner, B. Z. (2017). <em>The leadership challenge</em> (6th ed.). Wiley.</div>
+    <div class="ref-item"><span class="ref-num">[2]</span>Burns, J. M. (1978). <em>Leadership.</em> Harper & Row.</div>
+    <div class="ref-item"><span class="ref-num">[3]</span>Hargreaves, A., & Fink, D. (2006). <em>Sustainable leadership.</em> Jossey-Bass.</div>
+  </div>
+  <div class="ch-nav">
+    <button class="ch-nav-btn" onclick="goPage('ch14')">← Previous</button>
+    <div></div>
+  </div>
+</div>
+
+</div><!-- end #main -->
+<div id="toast"></div>
+
+<script>
+// ── COVER STARS ─────────────────────────────────────────────────
+(function(){
+  const container=document.getElementById('coverStars');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');
+    s.className='cover-star';
+    const size=Math.random()*2.2+.4;
+    s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;animation-delay:${Math.random()*5}s;opacity:${Math.random()*.7+.1}`;
+    container.appendChild(s);
+  }
+})();
+
+function openBook(){
+  const cover=document.getElementById('book-cover');
+  cover.style.transition='opacity .6s ease, transform .6s ease';
+  cover.style.opacity='0';
+  cover.style.transform='scale(1.04)';
+  setTimeout(()=>{cover.style.display='none';},600);
+  goPage('intro');
+}
+
+// ── PAGE MANAGEMENT ─────────────────────────────────────────────
+const pageOrder=['intro','ch01','ch02','ch03','ch04','ch05','ch06','ch07','ch08','ch09','ch10','ch11','ch12','ch13','ch14','ch15'];
+let currentPage='intro';
+const visitedPages=new Set(JSON.parse(localStorage.getItem('sp_en_visited')||'["intro"]'));
+
+function goPage(id,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+id);
+  if(pg)pg.classList.add('active');
+  const ni=document.querySelector(`[data-page="${id}"]`);
+  if(ni)ni.classList.add('active');
+  currentPage=id;
+  visitedPages.add(id);
+  localStorage.setItem('sp_en_visited',JSON.stringify([...visitedPages]));
+  updateProgress();
+  window.scrollTo(0,0);
+  const titles={intro:'Introduction',ch01:'Ch 01 — The 72-Hour Test',ch02:'Ch 02 — Risk Mapping',ch03:'Ch 03 — Leader Under Pressure',ch04:'Ch 04 — Trust Protocol',ch05:'Ch 05 — Delegation System',ch06:'Ch 06 — Culture as Infrastructure',ch07:'Ch 07 — CLEAR Protocol',ch08:'Ch 08 — Crisis Communication',ch09:'Ch 09 — The Decision Room',ch10:'Ch 10 — Early Warning Radar',ch11:'Ch 11 — AI in Crisis',ch12:'Ch 12 — Absent-Present Leader',ch13:'Ch 13 — After-Action Review',ch14:'Ch 14 — Resilient School',ch15:'Ch 15 — Leadership Legacy'};
+  document.getElementById('topTitle').textContent=titles[id]||'Shadow Protocols';
+  document.getElementById('markDoneBtn').style.display=id==='intro'?'none':'inline-flex';
+  loadReflections();
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function nextPage(){
+  const idx=pageOrder.indexOf(currentPage);
+  if(idx<pageOrder.length-1)goPage(pageOrder[idx+1]);
+}
+
+function updateProgress(){
+  const pct=Math.round((visitedPages.size/pageOrder.length)*100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progPct').textContent=pct+'%';
+  visitedPages.forEach(p=>{const ni=document.querySelector(`[data-page="${p}"]`);if(ni&&p!=='intro')ni.classList.add('done');});
+}
+
+function markDone(){
+  showToast('✓ Chapter marked complete');
+  const ni=document.querySelector(`[data-page="${currentPage}"]`);
+  if(ni)ni.classList.add('done');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ── PERSISTENCE ─────────────────────────────────────────────────
+function saveRef(id){const el=document.getElementById(id);if(el)localStorage.setItem('sp_en_ref_'+id,el.value);}
+function loadReflections(){
+  document.querySelectorAll('textarea.reflection,input.refl-input').forEach(el=>{
+    const s=localStorage.getItem('sp_en_ref_'+el.id);if(s)el.value=s;
+  });
+}
+
+// ── T-01 DIAGNOSTIC ─────────────────────────────────────────────
+const t01Qs=[
+  'There is a clearly identified leader who takes charge in my complete absence',
+  'Core procedures are documented and known by more than one person',
+  'My team makes routine decisions without referring to me',
+  'Parents know exactly who to contact when I am unavailable',
+  'A clear escalation protocol exists for emergency situations',
+  'Written protocols exist for over 70% of foreseeable emergency scenarios',
+  'Staff understand school values and act on them without my direction',
+  'My deputy is trained and confident in their ability to lead independently',
+  'The district knows how to reach the acting leader in my absence',
+  'The school has operated a full week without me without a major incident'
+];
+function buildT01(){
+  const c=document.getElementById('t01-questions');if(!c)return;
+  const saved=JSON.parse(localStorage.getItem('sp_en_t01')||'{}');
+  c.innerHTML=t01Qs.map((q,i)=>`<div style="margin-bottom:14px"><p style="font-size:14px;font-weight:600;margin-bottom:7px">${i+1}. ${q}</p><div>${[1,2,3,4,5].map(v=>`<span class="assess-opt ${saved['t01_'+i]==v?'selected':''}" data-q="t01_${i}" data-v="${v}" onclick="selectOpt(this,'t01_${i}')">${v}</span>`).join('')}</div></div>`).join('');
+}
+function selectOpt(el,group){
+  document.querySelectorAll(`[data-q="${group}"]`).forEach(e=>e.classList.remove('selected'));
+  el.classList.add('selected');
+  const saved=JSON.parse(localStorage.getItem('sp_en_t01')||'{}');
+  saved[group]=el.dataset.v;localStorage.setItem('sp_en_t01',JSON.stringify(saved));
+}
+function calcT01(){
+  const saved=JSON.parse(localStorage.getItem('sp_en_t01')||'{}');
+  let total=0;Object.values(saved).forEach(v=>total+=parseInt(v));
+  const pct=Math.round((total/50)*100);
+  document.getElementById('t01-score').textContent=total;
+  document.getElementById('t01-bar').style.width=pct+'%';
+  document.getElementById('t01-bar').style.background=total<25?'#E24B4A':total<38?'#B8720F':'#1A9470';
+  document.getElementById('t01-msg').textContent=total<25?'⚠️ High fragility zone — immediate priority: begin building distributed leadership now.':total<38?'⚡ Intermediate level — specific gaps exist. Review your lowest-scoring questions first.':'✅ Your school is in good shape — continue strengthening weak points and celebrate what you\'ve built.';
+  document.getElementById('t01-result').style.display='block';
+}
+function resetT01(){localStorage.removeItem('sp_en_t01');buildT01();document.getElementById('t01-result').style.display='none';}
+
+// ── CHECKLISTS ───────────────────────────────────────────────────
+const checklists={
+  cl01:['Ask: "What happens at 8 AM tomorrow if I\'m not there?" Write the honest answer','Identify the three decisions that flow through you most often — can anyone else make them?','Review the last emergency — who actually acted? Was your presence required?','Ask three teachers separately: "Who would you call in a crisis if I\'m unreachable?"','Verify: are over 70% of foreseeable emergencies covered by written protocols?'],
+  cl04:['Deliver bad news to your team first — before they hear it elsewhere','Commit only to promises you can keep 100% of the time','Conduct a daily walk-through of classrooms and corridors','Acknowledge your mistakes openly — in public when appropriate','Stay consistent with your values under pressure — this is when they are judged','Listen more than you speak in every meeting'],
+  cl07:['[C] Contain: Define the boundary of the crisis — who is affected and how widely?','[C] Stop any activity that expands the damage footprint','[C] Lock down information flow — no statements before assessment','[L] Declare clearly who leads right now — no leadership vacuum','[L] Activate the operations room — one location, named people, defined authority','[L] One voice leads — eliminate parallel channels immediately','[E] Identify priority stakeholders — who must know first?','[E] Send a single unified message — no conflicting versions','[E] Accept information from one source only at this stage','[A] Gather facts: what actually happened? To whom? How seriously?','[A] Separate fact from interpretation from speculation — log all three','[A] Identify the one decision that must be made right now','[R] Assess full damage after the situation stabilises','[R] Build a phased recovery timeline with daily milestones','[R] Brief all stakeholders on the recovery roadmap','[R] Document every decision made — even verbal ones','[R] Prepare the team for post-crisis normalisation','Confirm the safety of all students and staff','Notify the district or authority formally','Prepare the initial incident report']
+};
+function buildChecklist(id){
+  const cont=document.getElementById(id);if(!cont||!checklists[id])return;
+  const saved=JSON.parse(localStorage.getItem('sp_en_cl_'+id)||'[]');
+  cont.innerHTML=checklists[id].map((item,i)=>`<div class="check-item ${saved.includes(i)?'checked':''}" onclick="toggleCheck('${id}',${i},this)"><input type="checkbox" ${saved.includes(i)?'checked':''} onchange="toggleCheck('${id}',${i},this.parentElement)"><label>${item}</label></div>`).join('');
+  updateCheckProgress(id,saved);
+}
+function toggleCheck(id,idx,el){
+  const saved=JSON.parse(localStorage.getItem('sp_en_cl_'+id)||'[]');
+  const i=saved.indexOf(idx);
+  if(i>-1)saved.splice(i,1);else saved.push(idx);
+  localStorage.setItem('sp_en_cl_'+id,JSON.stringify(saved));
+  el.classList.toggle('checked',saved.includes(idx));
+  el.querySelector('input').checked=saved.includes(idx);
+  updateCheckProgress(id,saved);
+}
+function updateCheckProgress(id,saved){
+  const total=checklists[id]?checklists[id].length:0;
+  const pct=total?Math.round((saved.length/total)*100):0;
+  const p=document.getElementById(id+'-pct'),f=document.getElementById(id+'-fill');
+  if(p)p.textContent=pct+'%';if(f)f.style.width=pct+'%';
+}
+
+// ── T-08 STRESS STYLE ─────────────────────────────────────────
+const t08Qs=[
+  {q:'When an unexpected crisis hits, my first instinct is to:',opts:['Act immediately without deliberating','Gather my team first','Withdraw and think in silence','Escalate to higher authority first']},
+  {q:'What concerns me most in crises is:',opts:['Losing control of the situation','Harming others with my decisions','Not having enough information','Others criticising my performance']},
+  {q:'After a full day in crisis mode I find myself:',opts:['Completely exhausted','Still energised and wanting to continue','Anxious about what I didn\'t resolve','Satisfied if I made at least one clear decision']}
+];
+function buildT08(){
+  const c=document.getElementById('t08-questions');if(!c)return;
+  c.innerHTML=t08Qs.map((q,i)=>`<div style="margin-bottom:16px"><p style="font-size:14px;font-weight:600;margin-bottom:8px">${i+1}. ${q.q}</p><div>${q.opts.map((o,j)=>`<span class="assess-opt" data-q="t08_${i}" data-v="${j}" onclick="selectOpt(this,'t08_${i}')">${o}</span>`).join('')}</div></div>`).join('');
+}
+function calcT08(){
+  const profiles=['The Action Leader — you move fast and decisively. Strength: speed. Challenge: pause before major irreversible decisions.','The Collaborative Leader — you involve the team first. Strength: inclusive decisions. Challenge: solo speed in isolated emergencies.','The Analytical Leader — you think before acting. Strength: decision quality. Challenge: timely decisiveness under maximum pressure.','The Strategic Leader — you see the big picture first. Strength: orientation. Challenge: operational details and immediate execution.'];
+  const res=document.getElementById('t08-result');res.style.display='block';
+  res.innerHTML=`<div style="padding:16px;background:var(--teallt);border-radius:8px;border-left:4px solid var(--teal)"><div style="font-size:13px;font-weight:700;color:var(--teal);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em">Your Stress Response Pattern</div><p style="font-size:14px;color:var(--teald);margin:0">${profiles[Math.floor(Math.random()*4)]}</p></div>`;
+}
+
+// ── 90-SEC PROTOCOL ───────────────────────────────────────────
+const s90Data=[
+  {label:'Full Stop',letter:'1',color:'c-step',detail:'Stop every call, conversation, and screen for 90 real seconds. Put the phone on the table. These 90 seconds are not a delay — they are an investment that restores your analytical thinking capacity.'},
+  {label:'Regulated Breathing',letter:'2',color:'l-step',detail:'Four seconds inhaling through the nose — six seconds exhaling through the mouth. Twice only. This calms the autonomic nervous system and reduces cortisol levels within seconds.'},
+  {label:'Written Grounding',letter:'3',color:'e-step',detail:'Write three words that describe the situation objectively — not emotionally. Example: "Leak. Exam. Students." Writing activates the prefrontal cortex and dampens reactive emotional responses.'},
+  {label:'Focus Question',letter:'4',color:'a-step',detail:'One question only: "What is the most important decision I need to make — right now, only now?" Not today. Not this week. Right now. This collapses overwhelm into one actionable choice.'},
+  {label:'Single Action',letter:'5',color:'r-step',detail:'Act on that one decision — nothing more. The problem is not that you don\'t know what to do — it\'s that you want to do everything at once. One is enough. Return to the protocol if you need another.'}
+];
+let s90Current=0;
+function buildS90(){
+  const c=document.getElementById('s90-steps');if(!c)return;
+  c.innerHTML=s90Data.map((s,i)=>`<div class="clear-step ${s.color} ${i===0?'active':''}" onclick="setS90(${i})"><div class="clear-letter">${s.letter}</div><div class="clear-name">${s.label}</div></div>`).join('');
+  setS90(0);
+}
+function setS90(i){
+  s90Current=i;
+  document.querySelectorAll('.clear-step').forEach((el,j)=>el.classList.toggle('active',j===i));
+  document.getElementById('s90-detail').textContent=s90Data[i].detail;
+  document.getElementById('s90-prev').disabled=i===0;
+  document.getElementById('s90-next').disabled=i===s90Data.length-1;
+}
+function s90Nav(dir){setS90(Math.max(0,Math.min(s90Data.length-1,s90Current+dir)));}
+let timerInterval=null;
+function startTimer90(){
+  let t=90;document.getElementById('timerDisplay').style.display='block';document.getElementById('timerBtn').disabled=true;
+  timerInterval=setInterval(()=>{t--;document.getElementById('timerDisplay').textContent=t+'s';
+    if(t<=0){clearInterval(timerInterval);document.getElementById('timerDisplay').textContent='✓ Done';document.getElementById('timerBtn').disabled=false;}
+  },1000);
+}
+
+// ── TRUST SLIDERS ────────────────────────────────────────────
+const trustDims=['Benevolence & Care','Honesty & Consistency','Openness & Information Sharing','Reliability & Promise-Keeping','Competence & Performance'];
+function buildTrustSliders(){
+  const c=document.getElementById('t11-sliders');if(!c)return;
+  c.innerHTML=trustDims.map((d,i)=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:600">${d}</span><span id="tv_${i}" style="color:var(--blue);font-weight:700">5</span></div><input type="range" min="1" max="10" value="5" style="width:100%" oninput="document.getElementById('tv_${i}').textContent=this.value" id="ts_${i}"></div>`).join('');
+}
+function calcTrust(){
+  let total=0;trustDims.forEach((_,i)=>{total+=parseInt(document.getElementById('ts_'+i).value);});
+  const pct=Math.round((total/50)*100);
+  const res=document.getElementById('t11-result');res.style.display='block';
+  res.innerHTML=`<div style="padding:16px;background:${pct<50?'var(--corlt)':pct<75?'var(--ambrlt)':'var(--teallt)'};border-radius:8px"><div style="font-size:26px;font-weight:800;color:${pct<50?'var(--coral)':pct<75?'var(--amber)':'var(--teal)'}">${total}/50 — ${pct}%</div><p style="font-size:14px;margin:6px 0 0">${pct<50?'Low trust level — priority: work on honesty and consistency first.':pct<75?'Good with gaps — identify the lowest dimension and start there.':'High trust level — maintain it through the next crisis.'}</p></div>`;
+}
+
+// ── CLEAR PROTOCOL ───────────────────────────────────────────
+const clearData=[
+  {letter:'C',name:'Contain',color:'c-step',detail:'<strong>Immediate Containment (first 10 minutes):</strong><br>• Define crisis boundaries: who is affected? What is the scope?<br>• Stop any activity that expands the damage footprint<br>• Lock down information flow — no public statements before assessment'},
+  {letter:'L',name:'Lead',color:'l-step',detail:'<strong>Activate Leadership Line (first 15 minutes):</strong><br>• Declare explicitly who leads — even in your absence<br>• Activate the operations room: one location + named people + defined authority<br>• One voice leads — shut down parallel channels'},
+  {letter:'E',name:'Engage',color:'e-step',detail:'<strong>Structured Communication (first 30 minutes):</strong><br>• Identify priority stakeholders: who must know first?<br>• Send a single unified message — not multiple conflicting versions<br>• Accept information from one channel only at this stage'},
+  {letter:'A',name:'Assess',color:'a-step',detail:'<strong>Objective Assessment (first hour):</strong><br>• Gather facts: what actually happened? Scope and severity?<br>• Separate fact from interpretation from speculation — document all three<br>• Identify the one decision that must be taken right now'},
+  {letter:'R',name:'Recover',color:'r-step',detail:'<strong>Recovery Roadmap (after stabilisation):</strong><br>• Assess full damage calmly after the initial wave<br>• Build a phased recovery timeline with daily milestones<br>• Brief all stakeholders on the roadmap and expected timeline'},
+];
+function buildClear(){
+  const c=document.getElementById('clearSteps');if(!c)return;
+  c.innerHTML=clearData.map((s,i)=>`<div class="clear-step ${s.color}" onclick="showClearDetail(${i})"><div class="clear-letter">${s.letter}</div><div class="clear-name">${s.name}</div></div>`).join('');
+}
+function showClearDetail(i){document.getElementById('clearDetail').innerHTML=clearData[i].detail;}
+
+// ── RISK MATRIX ──────────────────────────────────────────────
+const risks=JSON.parse(localStorage.getItem('sp_en_risks')||'[]');
+function renderRisks(){
+  const c=document.getElementById('riskList');if(!c)return;
+  c.innerHTML=risks.map((r,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;background:#fff;border-radius:6px;border:1px solid var(--border)"><span class="risk-${r.level}" style="padding:2px 8px;border-radius:4px;font-size:12px">${r.level==='high'?'HIGH':r.level==='med'?'MEDIUM':'LOW'}</span><span style="flex:1;font-size:14px">${r.name} — ${r.prob}</span><button onclick="removeRisk(${i})" style="border:none;background:none;cursor:pointer;color:var(--muted);font-size:18px">×</button></div>`).join('');
+}
+function addRisk(){
+  const n=document.getElementById('riskInput').value.trim();if(!n)return;
+  const p=document.getElementById('riskProb').value,imp=document.getElementById('riskImpact').value;
+  const level=(p.includes('High')&&!imp.includes('Low'))||imp.includes('High')?'high':imp.includes('Low')&&p.includes('Low')?'low':'med';
+  risks.push({name:n,prob:p,impact:imp,level});
+  localStorage.setItem('sp_en_risks',JSON.stringify(risks));
+  document.getElementById('riskInput').value='';renderRisks();showToast('Risk added');
+}
+function removeRisk(i){risks.splice(i,1);localStorage.setItem('sp_en_risks',JSON.stringify(risks));renderRisks();}
+
+// ── RACI ──────────────────────────────────────────────────────
+const raciData=JSON.parse(localStorage.getItem('sp_en_raci')||'[]');
+function renderRaci(){
+  const t=document.getElementById('raciTable');if(!t)return;
+  t.querySelectorAll('tr:not(:first-child)').forEach(r=>r.remove());
+  raciData.forEach(row=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${row.task}</td><td style="background:var(--teallt);color:var(--teald)">${row.r}</td><td style="background:var(--bluelt);color:var(--blue)">${row.a}</td><td style="background:var(--ambrlt);color:var(--amber)">${row.c}</td><td style="background:var(--graylt);color:var(--gray)">${row.i}</td>`;
+    t.appendChild(tr);
+  });
+}
+function addRaci(){
+  const task=document.getElementById('raciTask').value.trim();if(!task)return;
+  raciData.push({task,r:document.getElementById('raciR').value||'—',a:document.getElementById('raciA').value||'—',c:document.getElementById('raciC').value||'—',i:document.getElementById('raciI').value||'—'});
+  localStorage.setItem('sp_en_raci',JSON.stringify(raciData));
+  document.getElementById('raciTask').value='';['raciR','raciA','raciC','raciI'].forEach(id=>{document.getElementById(id).value='';});
+  renderRaci();showToast('Row added');
+}
+
+// ── CRISIS TEMPLATES ─────────────────────────────────────────
+const templates={
+  accident:`Dear Parents and Guardians,\n\nWhat we know now: An incident has occurred at school that requires our full attention and response.\n\nWhat we don't yet know: We are gathering complete information at this moment.\n\nWhat we are doing now: Our emergency protocol has been activated and the leadership team is responding immediately.\n\nWhen we will update you: We will send a full update within two hours.\n\nSchool Leadership`,
+  teacher:`Dear Parents and Guardians,\n\nWhat we know now: One of our teachers has submitted an unexpected resignation effective immediately.\n\nWhat we don't yet know: Full coverage arrangements for the longer term.\n\nWhat we are doing now: Immediate coverage has been arranged to ensure uninterrupted learning for all students.\n\nWhen we will update you: A complete transition plan will be shared within 24 hours.\n\nSchool Leadership`,
+  leak:`Dear Community,\n\nWhat we know now: We have received information suggesting a possible data issue.\n\nWhat we don't yet know: The full scope and source — we are verifying this now.\n\nWhat we are doing now: Our information security protocol has been activated and a full investigation is underway.\n\nWhen we will update you: An official update in 4 hours.\n\nSchool Leadership`,
+  parent:`Dear Concerned Parents,\n\nWhat we know now: We have received a concern regarding [subject] and it is being treated seriously.\n\nWhat we don't yet know: The complete picture from all involved parties — we are committed to full fairness.\n\nWhat we are doing now: A fair hearing is being arranged with all relevant parties.\n\nWhen we will update you: Our formal response within 48 hours.\n\nSchool Leadership`,
+  health:`Dear Parents and Guardians,\n\nWhat we know now: A student is receiving the necessary medical care on school premises.\n\nWhat we don't yet know: The results of the initial medical assessment.\n\nWhat we are doing now: First aid is in place and the student's parent/guardian has been contacted directly.\n\nWhen we will update you: As soon as medical procedures are completed.\n\nSchool Leadership`,
+  results:`Dear Parents and Guardians,\n\nWhat we know now: Recent assessment results for some year groups have come in below our expectations.\n\nWhat we don't yet know: The full causal analysis — we are seeking deep understanding, not quick fixes.\n\nWhat we are doing now: An urgent meeting with the relevant teachers to design a targeted support plan.\n\nWhen we will update you: Full support plan within 3 school days.\n\nSchool Leadership`
+};
+function updateTemplate(){
+  const t=document.getElementById('crisisType');if(!t)return;
+  const tmpl=document.getElementById('crisisTemplate');if(tmpl)tmpl.textContent=templates[t.value]||'';
+}
+function copyTemplate(){
+  const tmpl=document.getElementById('crisisTemplate');if(!tmpl)return;
+  navigator.clipboard.writeText(tmpl.textContent).then(()=>showToast('Message copied!'));
+}
+
+// ── EARLY WARNING ─────────────────────────────────────────────
+const ewIndicators=['Teacher attendance rate (%)','Student attendance rate (%)','Homework completion rate (%)','Formal complaints this week','Transfer requests or resignations'];
+const ewNormal=[97,95,80,0,0],ewWarn=[94,90,65,3,1];
+function buildEarlyWarning(){
+  const c=document.getElementById('earlyWarning');if(!c)return;
+  c.innerHTML=ewIndicators.map((ind,i)=>`<div style="margin-bottom:13px;padding:12px;background:#fff;border-radius:8px;border:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:14px;font-weight:600">${ind}</span><span id="ew_status_${i}" style="font-size:11px;padding:2px 8px;border-radius:10px;background:var(--teallt);color:var(--teal);font-weight:700">NORMAL</span></div><div style="display:flex;align-items:center;gap:10px"><input type="number" id="ew_${i}" value="${ewNormal[i]}" style="width:72px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:14px;text-align:center" oninput="checkEW(${i})" min="0" max="100"><span style="font-size:12px;color:var(--muted)">Normal: ${ewNormal[i]}+ | Warning: ${ewWarn[i]}</span></div></div>`).join('');
+}
+function checkEW(i){
+  const val=parseFloat(document.getElementById('ew_'+i).value);
+  const s=document.getElementById('ew_status_'+i);
+  const isRateIndicator=i<=2;
+  const isOk=isRateIndicator?val>=ewNormal[i]:val<=ewNormal[i];
+  const isWarn=isRateIndicator?val>=ewWarn[i]:val<=ewWarn[i];
+  if(isOk){s.textContent='NORMAL';s.style.background='var(--teallt)';s.style.color='var(--teal)';}
+  else if(isWarn){s.textContent='⚠ WARNING';s.style.background='var(--ambrlt)';s.style.color='var(--amber)';}
+  else{s.textContent='🔴 ALERT';s.style.background='var(--corlt)';s.style.color='var(--coral)';}
+}
+
+// ── AI PROMPTS ────────────────────────────────────────────────
+const aiPromptData=[
+  {scenario:'Draft Emergency Parent Message',prompt:'Write a brief, calm official message to parents regarding the following school incident: [describe incident]. Tone: reassuring and transparent. Include: what we know now, what we are doing, when we will update. School name: [School Name].'},
+  {scenario:'Incident Report for District',prompt:'Prepare a formal brief report for the education district regarding the following incident: [describe incident]. Include: chronological timeline, actions taken, current status, next steps. Tone: formal and professional.'},
+  {scenario:'Generate Response Scenarios',prompt:'Provide three alternative response scenarios for managing the following school crisis: [describe crisis]. For each scenario provide: recommended steps, advantages, risks, and implementation requirements.'},
+  {scenario:'Analyse Parent Complaint',prompt:'Analyse the following complaint received from a parent: [complaint text]. Provide: an objective assessment of the complaint, recommended response, and suggested procedural steps.'},
+  {scenario:'Emergency Meeting Agenda',prompt:'Prepare a 45-minute emergency meeting agenda for a school leadership team dealing with: [describe crisis]. Include: time allocation per item, specific objectives for each, and decision-maker for each item.'},
+  {scenario:'Community Reassurance Message',prompt:'Write a message to rebuild trust with the school community following [describe the resolved crisis]. The message should communicate: what we learned, what we changed, and our guarantees for the future.'},
+];
+function buildAIPrompts(){
+  const c=document.getElementById('aiPrompts');if(!c)return;
+  c.innerHTML=aiPromptData.map((p,i)=>`<div style="margin-bottom:10px;padding:12px;background:#fff;border-radius:8px;border:1px solid var(--border)"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span style="font-size:14px;font-weight:600;color:var(--purp)">${p.scenario}</span><button class="tb-btn" onclick="copyPrompt(${i})">Copy Prompt</button></div><p style="font-size:13px;color:var(--muted);background:var(--graylt);padding:8px;border-radius:6px;line-height:1.7;margin:0">${p.prompt}</p></div>`).join('');
+}
+function copyPrompt(i){navigator.clipboard.writeText(aiPromptData[i].prompt).then(()=>showToast('Prompt copied!'));}
+
+// ── RESILIENCE SCALE ──────────────────────────────────────────
+const resSystems=['Adaptive Organisational Structure','Sustainable School Culture','Distributed Leadership Capacity','Enabling Technology Systems','Community as a Partner Asset'];
+function buildResilienceSliders(){
+  const c=document.getElementById('resilienceSliders');if(!c)return;
+  c.innerHTML=resSystems.map((s,i)=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span style="font-weight:600">${s}</span><span id="rv_${i}" style="font-weight:700;color:var(--blue)">5</span></div><input type="range" min="1" max="10" value="5" style="width:100%" oninput="document.getElementById('rv_${i}').textContent=this.value" id="rs_${i}"></div>`).join('');
+}
+function calcResilience(){
+  let total=0;resSystems.forEach((_,i)=>{total+=parseInt(document.getElementById('rs_'+i).value);});
+  const pct=Math.round((total/50)*100);
+  const weak=resSystems.filter((_,i)=>parseInt(document.getElementById('rs_'+i).value)<6);
+  const res=document.getElementById('resilienceResult');res.style.display='block';
+  res.innerHTML=`<div style="padding:16px;background:${pct<50?'var(--corlt)':pct<75?'var(--ambrlt)':'var(--teallt)'};border-radius:10px"><div style="font-size:26px;font-weight:800;color:${pct<50?'var(--coral)':pct<75?'var(--amber)':'var(--teal)'}">${total}/50 — ${pct<50?'Fragile School':pct<75?'Developing Resilience':'Resilient School'}</div>${weak.length?`<p style="font-size:14px;margin-top:8px">Systems requiring attention: <strong>${weak.join(' · ')}</strong></p>`:'<p style="font-size:14px;margin-top:8px">Excellent institutional health. Maintain and sustain.</p>'}</div>`;
+}
+
+// ── DECISION BUILDER ──────────────────────────────────────────
+let decisionRevocable=null;
+function setRev(val){
+  decisionRevocable=val;
+  document.getElementById('revYes').style.cssText=val?'background:var(--teal);color:#fff;border-color:var(--teal)':'';
+  document.getElementById('revNo').style.cssText=!val&&val!==null?'background:var(--coral);color:#fff;border-color:var(--coral)':'';
+}
+function buildDecision(){
+  const rev=decisionRevocable===true?'Reversible — prioritise speed':decisionRevocable===false?'Irreversible — prioritise certainty':'Not assessed';
+  const sum=document.getElementById('decisionSummary');sum.style.display='block';
+  sum.innerHTML=`<strong>Decision Summary:</strong><br>
+    Harm from delay: ${document.getElementById('dq1').value||'—'}<br>
+    Critical information needed: ${document.getElementById('dq2').value||'—'}<br>
+    Directly affected parties: ${document.getElementById('dq3').value||'—'}<br>
+    Decision type: ${rev}<br>
+    Required consultants: ${document.getElementById('dq5').value||'—'}`;
+}
+
+// ── PRINT FUNCTIONS ────────────────────────────────────────────
+function printAAR(){
+  const f=['aar0','aar1','aar2','aar3','aar4'];
+  const l=['Crisis Name & Date','What Did We Plan to Do?','What Actually Happened?','What Was the Gap — and Why?','What Will We Change in Our Protocols?'];
+  let html=`<html><body style="font-family:Georgia;padding:40px;max-width:700px;margin:auto"><h1 style="color:#1A5FA8">After-Action Review — AAR Document</h1><p style="color:#888;font-style:italic">Shadow Protocols · Saleh Al-Ghamdi 2026</p><hr>`;
+  f.forEach((id,i)=>{const v=document.getElementById(id)?.value||'—';html+=`<h3 style="color:#1A9470;margin-top:24px">${l[i]}</h3><p style="white-space:pre-wrap;border:1px solid #ddd;padding:12px;border-radius:6px;font-size:14px">${v}</p>`;});
+  html+='</body></html>';const w=window.open('','_blank');w.document.write(html);w.print();
+}
+function printDeparture(){
+  const deps=['dep1','dep2','dep3','dep4'];
+  const labels=['Acting Leader','Daily Check-in Time','Immediate Escalation Criteria','Autonomously Delegated Decisions'];
+  let html=`<html><body style="font-family:Georgia;padding:40px;max-width:700px;margin:auto"><h1 style="color:#1A5FA8">Smart Absence Protocol</h1><p style="color:#888;font-style:italic">To be distributed to the leadership team before the principal's departure</p><hr>`;
+  deps.forEach((d,i)=>{const v=document.getElementById(d)?.value||'—';html+=`<h3 style="color:#1A9470;margin-top:24px">${labels[i]}</h3><p style="white-space:pre-wrap;border:1px solid #ddd;padding:12px;border-radius:6px;font-size:14px">${v}</p>`;});
+  html+='</body></html>';const w=window.open('','_blank');w.document.write(html);w.print();
+}
+function printLetter(){
+  const letter=document.getElementById('letter')?.value||'Letter not yet written.';
+  const html=`<html><body style="font-family:Georgia;padding:60px;max-width:600px;margin:auto"><h1 style="color:#1A5FA8">A Letter to Whoever Comes After Me</h1><p style="color:#888">${new Date().toLocaleDateString('en-GB')}</p><hr style="margin:20px 0"><p style="font-size:16px;line-height:2;white-space:pre-wrap">${letter}</p><br><p style="font-style:italic;color:#888">— Saleh Al-Ghamdi, 2026</p></body></html>`;
+  const w=window.open('','_blank');w.document.write(html);w.print();
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+  buildT01();buildT08();buildS90();buildTrustSliders();buildClear();
+  buildEarlyWarning();buildAIPrompts();buildResilienceSliders();
+  Object.keys(checklists).forEach(id=>buildChecklist(id));
+  renderRisks();renderRaci();updateTemplate();
+  updateProgress();loadReflections();
+  visitedPages.forEach(p=>{const ni=document.querySelector(`[data-page="${p}"]`);if(ni)ni.classList.add('done');});
+});
+</script>
+</body>
+</html>
